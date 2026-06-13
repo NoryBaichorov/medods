@@ -5,11 +5,13 @@ class Tag < ApplicationRecord
 
   validates :name, presence: true, uniqueness: true # чтобы не плодить кучу одинаковых тегов в таблице
 
-  before_destroy :check_is_required
+  before_destroy :check_is_required?
+  before_update :check_is_required?
 
   private
 
-  def check_is_required
-    false if required?
+  # проверка на удаление/редактирование обязательных тегов
+  def check_is_required?
+    throw :abort if required
   end
 end
