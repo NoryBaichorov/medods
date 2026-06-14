@@ -3,15 +3,22 @@
 class Tag < ApplicationRecord
   has_and_belongs_to_many :tasks
 
-  validates :name, presence: true, uniqueness: true # чтобы не плодить кучу одинаковых тегов в таблице
+  REQUIRED_NAMES = [ "отчетность", "операции", "звонок" ].freeze
 
-  before_destroy :check_is_required?
-  before_update :check_is_required?
+  validates :name, presence: true, uniqueness: true
+
+  before_update :prevent_required_change
+  before_destroy :prevent_required_change
+
+  scope :required, -> { where(required: true) }
 
   private
 
-  # проверка на удаление/редактирование обязательных тегов
-  def check_is_required?
-    throw :abort if required
+  # провверка на удаление/редактирование системных тегов
+  def prevent_required_change
+    return unless required?
+
+    errors.add(:base, "Системный тег нельзя изменить или удалить")
+    throw :abort
   end
 end

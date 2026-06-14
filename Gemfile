@@ -31,7 +31,8 @@ gem "aasm"
 gem "active_model_serializers", "~> 0.10.2"
 
 # Documentation
-gem "grape-swagger-rails"
+gem "rswag-api"
+gem "rswag-ui"
 
 # For seeds
 gem "faker"
