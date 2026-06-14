@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_13_104331) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_14_093021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,13 +21,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_13_104331) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "tags_tasks", id: false, force: :cascade do |t|
+    t.bigint "tag_id", null: false
+    t.bigint "task_id", null: false
+    t.index ["tag_id", "task_id"], name: "index_tags_tasks_on_tag_id_and_task_id"
+    t.index ["task_id", "tag_id"], name: "index_tags_tasks_on_task_id_and_tag_id"
+  end
+
+  create_table "task_occurrences", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "name"
+    t.date "occurrence_date", null: false
+    t.datetime "scheduled_at"
+    t.string "status", default: "new", null: false
+    t.bigint "task_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["occurrence_date"], name: "index_task_occurrences_on_occurrence_date"
+    t.index ["status"], name: "index_task_occurrences_on_status"
+    t.index ["task_id", "occurrence_date"], name: "index_task_occurrences_on_task_id_and_occurrence_date", unique: true
+    t.index ["task_id"], name: "index_task_occurrences_on_task_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.datetime "date_of_execution"
+    t.string "default_status", default: "new", null: false
     t.text "description"
+    t.date "ends_on"
     t.string "name", null: false
-    t.string "periodicity"
-    t.string "status"
+    t.jsonb "recurrence_config", default: {}, null: false
+    t.integer "recurrence_interval", default: 1, null: false
+    t.string "recurrence_type", default: "none", null: false
+    t.time "scheduled_time"
+    t.date "starts_on", null: false
     t.datetime "updated_at", null: false
+    t.index ["ends_on"], name: "index_tasks_on_ends_on"
+    t.index ["recurrence_type"], name: "index_tasks_on_recurrence_type"
+    t.index ["starts_on"], name: "index_tasks_on_starts_on"
   end
+
+  add_foreign_key "task_occurrences", "tasks"
 end
