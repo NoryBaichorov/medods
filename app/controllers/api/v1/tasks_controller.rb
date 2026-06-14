@@ -5,8 +5,8 @@ module Api
     class TasksController < ApplicationController
       before_action :set_task, only: %i[show update destroy]
 
-      # список серий. Фильтры: tag_id, recurrence_type, active_on (серии, активные,
-      # на дату). Календарь выпадений с фильтром по статусу - в OccurrencesController
+      # список серий, фильтры tag_id, recurrence_type, active_on (серии, активные,
+      # на дату). Календарь выпадений с фильтром по статусу в OccurrencesController
       def index
         tasks = Task.includes(:tags).order(:starts_on, :id)
         tasks = tasks.joins(:tags).where(tags: { id: params[:tag_id] }) if params[:tag_id].present?
@@ -30,8 +30,7 @@ module Api
         render json: task, serializer: TaskSerializer, status: :created
       end
 
-      # редактирует всю серию, правка одиночного выпадения - через
-      # PATCH /tasks/:id/occurrences/:date
+      # редактирует всю серию (повторяемость), правка одиночного выпадения через PATCH /tasks/:id/occurrences/:date
       def update
         @task.update!(task_params)
         render json: @task, serializer: TaskSerializer

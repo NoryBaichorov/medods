@@ -1,0 +1,283 @@
+openapi: 3.0.3
+info:
+  title: МИС - Трекер рабочих задач API
+  version: "1.0"
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Tasks
+  - name: Occurrences
+  - name: Tags
+
+paths:
+  /api/v1/tasks:
+    get:
+      tags: [Tasks]
+      summary: Список серий
+      parameters:
+        - { name: tag_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Task" } }
+    post:
+      tags: [Tasks]
+      summary: Создать серию
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/TaskInput" } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Tasks]
+      summary: Серия по id
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Tasks]
+      summary: Обновить серию
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/TaskInput" } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Task" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      tags: [Tasks]
+      summary: Удалить серию
+      responses:
+        "204": { description: No Content }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/tasks/{task_id}/occurrences:
+    parameters:
+      - { name: task_id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Occurrences]
+      summary: Выпадения серии за окно
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, schema: { type: string, enum: [new, in_progress, done, cancelled] } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Occurrence" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/v1/tasks/{task_id}/occurrences/{date}:
+    parameters:
+      - { name: task_id, in: path, required: true, schema: { type: integer } }
+      - { name: date, in: path, required: true, schema: { type: string, format: date } }
+    patch:
+      tags: [Occurrences]
+      summary: Изменить один экземпляр (статус/перенос/текст)
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/OccurrenceInput" } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Occurrence" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      tags: [Occurrences]
+      summary: Сбросить исключение к правилу
+      responses:
+        "204": { description: No Content }
+
+  /api/v1/occurrences:
+    get:
+      tags: [Occurrences]
+      summary: Календарь всех выпадений за окно
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: status, in: query, schema: { type: string, enum: [new, in_progress, done, cancelled] } }
+        - { name: tag_id, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Occurrence" } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /api/v1/tags:
+    get:
+      tags: [Tags]
+      summary: Список тегов
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Tag" } } } } }
+    post:
+      tags: [Tags]
+      summary: Создать тег
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  required: [name]
+                  properties: { name: { type: string } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Tag" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/tags/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Tags]
+      summary: Тег по id
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Tag" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Tags]
+      summary: Обновить тег
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag:
+                  type: object
+                  properties: { name: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Tag" } } } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+    delete:
+      tags: [Tags]
+      summary: Удалить тег
+      responses:
+        "204": { description: No Content }
+        "422": { $ref: "#/components/responses/ValidationError" }
+
+  /api/v1/tasks/{task_id}/tags:
+    parameters:
+      - { name: task_id, in: path, required: true, schema: { type: integer } }
+    post:
+      tags: [Tags]
+      summary: Привязать тег к задаче
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tag_id]
+              properties: { tag_id: { type: integer } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Tag" } } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/tasks/{task_id}/tags/{id}:
+    parameters:
+      - { name: task_id, in: path, required: true, schema: { type: integer } }
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    delete:
+      tags: [Tags]
+      summary: Отвязать тег от задачи
+      responses:
+        "204": { description: No Content }
+
+components:
+  schemas:
+    Tag:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        required: { type: boolean }
+    RecurrenceConfig:
+      type: object
+      properties:
+        days: { type: array, items: { type: integer } }
+        dates: { type: array, items: { type: string, format: date } }
+    Task:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        default_status: { type: string, enum: [new, in_progress, done, cancelled] }
+        recurrence_type: { type: string, enum: [none, daily, monthly, specific_dates, even_days, odd_days] }
+        recurrence_interval: { type: integer }
+        recurrence_config: { $ref: "#/components/schemas/RecurrenceConfig" }
+        starts_on: { type: string, format: date }
+        ends_on: { type: string, format: date, nullable: true }
+        scheduled_time: { type: string, nullable: true, example: "10:00" }
+        tags: { type: array, items: { $ref: "#/components/schemas/Tag" } }
+    TaskInput:
+      type: object
+      properties:
+        task:
+          type: object
+          required: [name, recurrence_type, starts_on]
+          properties:
+            name: { type: string }
+            description: { type: string }
+            default_status: { type: string, enum: [new, in_progress, done, cancelled] }
+            recurrence_type: { type: string, enum: [none, daily, monthly, specific_dates, even_days, odd_days] }
+            recurrence_interval: { type: integer }
+            recurrence_config: { $ref: "#/components/schemas/RecurrenceConfig" }
+            starts_on: { type: string, format: date }
+            ends_on: { type: string, format: date, nullable: true }
+            scheduled_time: { type: string, example: "10:00" }
+    Occurrence:
+      type: object
+      properties:
+        id: { type: string, example: "1:2026-06-13" }
+        task_id: { type: integer }
+        occurrence_date: { type: string, format: date }
+        status: { type: string, enum: [new, in_progress, done, cancelled] }
+        scheduled_at: { type: string, format: date-time, nullable: true }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        persisted: { type: boolean }
+    OccurrenceInput:
+      type: object
+      properties:
+        occurrence:
+          type: object
+          properties:
+            status: { type: string, enum: [new, in_progress, done, cancelled] }
+            scheduled_at: { type: string, format: date-time }
+            name: { type: string }
+            description: { type: string }
+    Errors:
+      type: object
+      properties:
+        errors: { type: array, items: { type: string } }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+  responses:
+    NotFound:
+      description: Not Found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    BadRequest:
+      description: Bad Request
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    ValidationError:
+      description: Unprocessable Entity
+      content: { application/json: { schema: { $ref: "#/components/schemas/Errors" } } }

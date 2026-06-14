@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Строим календарь задач на временнОе окно - берем повторяющееся расписание и добавляем изменения,
-# если они есть — показываем измененную задачу, если нет, то стандартную
+# если они есть — показываем измененную задачу, если нет, то дефолтную
 module TaskOccurrences
   class WindowQuery
     MAX_WINDOW_DAYS = Recurrence::Expander::MAX_WINDOW_DAYS
